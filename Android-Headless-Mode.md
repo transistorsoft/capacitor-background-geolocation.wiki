@@ -1,4 +1,27 @@
+BackgroundGeolocation Android "Headless" mode is the state where your app has been terminated with the plugin configured for **`stopOnTerminate: false`**.  In this state, your Cordova Javascript app **no longer exists**.  Any Javascript event-handlers you've registered with the plugin will **no longer fire**.  Only the plugin's native Android service continues to run, tracking and posting locations to your server through your configured `#url`.
+
+So what if you need to handle some business logic in this state?
+
+If you're willing to get your feet wet with a bit of Android Java programming, BackgroundGeolocation allows you to provide a custom Java class of your own so you can receive events from the plugin while in the headless state.  You can interact with the plugin's Java API in much the same manner you would its Javascript API, in addition to the entire Android API.
+
+
 ## Android Headless Setup
+
+### Step 1 `enableHeadless: true`
+
+In your application code, configure `BackgroundGeolocation.ready` with `enableHeadless: true`:
+
+```typescript
+BackgroundGeolocation.ready({
+  enableHeadless: true,
+  stopOnTerminate: false,
+  .
+  .
+  .
+});
+```
+
+### Step 2
 
 - With your app open in *Android Studio*, browse the __`app`__ folder to find the __`MainActivity`__ class.  Right-click the *containing folder* and click __*New &gt; Java Class*__.
 ![](https://dl.dropbox.com/s/ao511vydybru03y/capacitor-background-fetch-headless-setup-step1.png?dl=1)
@@ -93,24 +116,67 @@ public class BackgroundGeolocationHeadlessTask  {
 
 ```
 
-## Testing Your Headless-task:
+# Interacting with `BackgroundGeolocation` native API.
 
-After terminating your app with Javascript configuration above, simulate a fetch-event while observing __`$ adb logcat`__
-
-In the following command, replace __`com.your.app.package.name`__ with your app's *actual* package-name:
-
-```bash
-adb shell cmd jobscheduler run -f com.your.app.package.name 999
+The first step to interacting with the plugin's native Android API is to get a reference to it:
+```java
+BackgroundGeolocation bgGeo = BackgroundGeolocation.getInstance(context);
 ```
 
-&nbsp;
+From here, you can execute any of the documented Javascript methods.  To execute the **`#getCurrentPosition`** method, you can first consult the cordova plugin **[`CDVBackgroundGeolocation.java`](https://github.com/transistorsoft/cordova-background-geolocation/blob/headless/src/android/CDVBackgroundGeolocation.java#L453)**.
 
- ```bash
- $ adb logcat
+Ignoring all the permissions stuff (which is unnecessary in Headless Mode, since permission will have already been granted:
+```java
+// Get reference to plugin singleton
+BackgroundGeolocation bgGeo = BackgroundGeolocation.getInstance(context);
 
- TSBackgroundFetch: - Background Fetch event received: capacitor-background-fetch
- MyHeadlessTask: BackgroundFetchHeadlessTask onFetch -- CUSTOM IMPLEMENTATION: capacitor-background-fetch
- TSBackgroundFetch: - finish: capacitor-background-fetch
- TSBackgroundFetch: - jobFinished
+// Build config object:
+JSONObject config = new JSONObject();
+try {
+  config.put("persist", false);
+  config.put("samples", 1);
+} catch (JSONException e) {
+  // This really won't run
+}
 
- ```
+// Build a Callback
+TSLocationCallback callback = new TSLocationCallback() {
+    public void onLocation(TSLocation location) {
+        Log.d("TSLocationManager", "- getCurrentPosition SUCCESS: " + location.toJson());
+    }
+    public void onError(Integer error) {
+        Log.d("TSLocationManager", "- getCurrentPosition FAILURE" + error);
+    }
+};
+// Run it
+bgGeo.getCurrentPosition(config, callback);
+```
+
+Yes, it's Java.  The syntax is more chatty but it's really very similar to the Javascript API.
+
+# Testing
+
+In **`$ adb logcat`**, you'll see `HeadlessTask` events prefixed with the "💀" icon (as in *dead / terminated*).  These "💀" events are logged just before being sent to your `HeadlessTask`:
+
+```
+$ adb logcat -s TSLocationManager
+
+TSLocationManager: [c.t.l.LocationService onHeartbeat] ❤️
+TSLocationManager: [c.t.l.a.BackgroundGeolocation isMainActivityActive] NO
+TSLocationManager: [c.t.c.bggeo.HeadlessJobService onStartJob] 💀  event: heartbeat
+TSLocationManager: [c.t.c.b.BackgroundGeolocationHeadlessTask onReceive]
+TSLocationManager: ╔═════════════════════════════════════════════
+TSLocationManager: ║ BackgroundGeolocationHeadlessTask: heartbeat
+TSLocationManager: ╠═════════════════════════════════════════════
+{"location":{"event":"heartbeat","is_moving":false,"uuid":"6c320f5f-a59f-4e68-854e-2edd4158cbae","timestamp":"2018-01-27T04:11:09.742Z","odometer":13133.3,"coords":{"latitude":45.5193022,"longitude":-73.6169397,"accuracy":13.9,"speed":-1,"heading":-1,"altitude":44.9},"activity":{"type":"still","confidence":100},"battery":{"is_charging":true,"level":1},"extras":{}}}
+TSLocationManager: [c.t.c.b.BackgroundGeolocationHeadlessTask onReceive] 
+TSLocationManager: [c.t.l.a.BackgroundGeolocation isMainActivityActive] NO
+TSLocationManager: [c.t.c.bggeo.HeadlessJobService onStartJob] 💀  event: activitychange
+TSLocationManager: [c.t.l.BackgroundGeolocationService onActivityRecognitionResult] still (62%)
+TSLocationManager: [c.t.c.b.BackgroundGeolocationHeadlessTask onReceive]
+TSLocationManager: ╔═════════════════════════════════════════════
+TSLocationManager: ║ BackgroundGeolocationHeadlessTask: activitychange
+TSLocationManager: ╠═════════════════════════════════════════════
+TSLocationManager: [c.t.l.a.BackgroundGeolocation isMainActivityActive] NO
+TSLocationManager: [c.t.c.b.BackgroundGeolocationHeadlessTask onReceive] {"activity":"still","confidence":62}
+```
