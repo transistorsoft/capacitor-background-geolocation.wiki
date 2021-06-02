@@ -3,10 +3,10 @@
 - With your app open in *Android Studio*, browse the __`app`__ folder to find the __`MainActivity`__ class.  Right-click the *containing folder* and click __*New &gt; Java Class*__.
 ![](https://dl.dropbox.com/s/ao511vydybru03y/capacitor-background-fetch-headless-setup-step1.png?dl=1)
 
-- You __MUST__ name the file __`BackgroundFetchHeadlessTask`__.
+- You __MUST__ name the file __`BackgroundGeolocationHeadlessTask`__.
 ![](https://dl.dropbox.com/s/h15plzjh8mcsbur/capacitor-background-fetch-headless-setup-step2.png?dl=1)
 
-- Add the following Java code to __`BackgroundFetchHeadlessTask`__, taking care to preserve the top line:
+- Add the following Java code to __`BackgroundGeolocationHeadlessTask`__, taking care to preserve the top line:
 
 __`package com.your.package.name`__:
 
@@ -15,34 +15,82 @@ __`package com.your.package.name`__:
 package com.your.package.name  // <-- DO NOT REPLACE THIS LINE!!!!!!!!!!!!
 
 /// ---------------- Paste everything BELOW THIS LINE: -----------------------
-import android.content.Context;
-import android.util.Log;
 
-import com.transistorsoft.tsbackgroundfetch.BackgroundFetch;
-import com.transistorsoft.tsbackgroundfetch.BGTask;
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
 
-public class BackgroundFetchHeadlessTask{
-    public void onFetch(Context context,  BGTask task) {
-        // Get a reference to the BackgroundFetch Android API.
-        BackgroundFetch backgroundFetch = BackgroundFetch.getInstance(context);
-        // Get the taskId.
-        String taskId = task.getTaskId();
-        // Log a message to adb logcat.
-        Log.d("MyHeadlessTask", "BackgroundFetchHeadlessTask onFetch -- CUSTOM IMPLEMENTATION: " + taskId);
+import org.json.JSONObject;
 
-        boolean isTimeout = task.getTimedOut();
-        // Is this a timeout?
-        if (isTimeout) {
-          backgroundFetch.finish(taskId);
-          return;
+import com.transistorsoft.locationmanager.adapter.BackgroundGeolocation;
+import com.transistorsoft.locationmanager.event.ActivityChangeEvent;
+import com.transistorsoft.locationmanager.event.ConnectivityChangeEvent;
+import com.transistorsoft.locationmanager.event.GeofenceEvent;
+import com.transistorsoft.locationmanager.event.HeadlessEvent;
+import com.transistorsoft.locationmanager.event.HeartbeatEvent;
+import com.transistorsoft.locationmanager.event.MotionChangeEvent;
+import com.transistorsoft.locationmanager.event.LocationProviderChangeEvent;
+import com.transistorsoft.locationmanager.http.HttpResponse;
+import com.transistorsoft.locationmanager.location.TSLocation;
+import com.transistorsoft.locationmanager.logger.TSLog;
+
+
+/**
+ * BackgroundGeolocationHeadlessTask
+ * This component allows you to receive events from the BackgroundGeolocation plugin in the native Android environment while your app has been *terminated*,
+ * where the plugin is configured for stopOnTerminate: false.  In this context, only the plugin's service is running.  This component will receive all the same
+ * events you'd listen to in the Javascript API.
+ *
+ * You might use this component to:
+ * - fetch / post information to your server (eg: request new API key)
+ * - execute BackgroundGeolocation API methods (eg: #getCurrentPosition, #setConfig, #addGeofence, #stop, etc -- you can execute ANY method of the Javascript API)
+ */
+
+public class BackgroundGeolocationHeadlessTask  {
+
+    @Subscribe(threadMode=ThreadMode.MAIN)
+    public void onHeadlessTask(HeadlessEvent event) {
+        // Get a reference to the BackgroundGeolocation Android API.
+        BackgroundGeolocation bgGeo = BackgroundGeolocation.getInstance(event.getContext());
+
+        String name = event.getName();
+        TSLog.logger.debug("\uD83D\uDC80  event: " + event.getName());
+        TSLog.logger.debug("- event: " + event.getEvent());
+
+        if (name.equals(BackgroundGeolocation.EVENT_TERMINATE)) {
+            JSONObject state = event.getTerminateEvent();
+        } else if (name.equals(BackgroundGeolocation.EVENT_LOCATION)) {
+            TSLocation location = event.getLocationEvent();
+        } else if (name.equals(BackgroundGeolocation.EVENT_MOTIONCHANGE)) {
+            MotionChangeEvent motionChangeEvent = event.getMotionChangeEvent();
+            TSLocation location = motionChangeEvent.getLocation();
+        } else if (name.equals(BackgroundGeolocation.EVENT_HTTP)) {
+            HttpResponse response = event.getHttpEvent();
+        } else if (name.equals(BackgroundGeolocation.EVENT_PROVIDERCHANGE)) {
+            LocationProviderChangeEvent providerChange = event.getProviderChangeEvent();
+        } else if (name.equals(BackgroundGeolocation.EVENT_PROVIDERCHANGE)) {
+            LocationProviderChangeEvent providerChange = event.getProviderChangeEvent();
+        } else if (name.equals(BackgroundGeolocation.EVENT_ACTIVITYCHANGE)) {
+            ActivityChangeEvent activityChange = event.getActivityChangeEvent();
+        } else if (name.equals(BackgroundGeolocation.EVENT_SCHEDULE)) {
+            JSONObject state = event.getScheduleEvent();
+        } else if (name.equals(BackgroundGeolocation.EVENT_BOOT)) {
+            JSONObject state = event.getBootEvent();
+        } else if (name.equals(BackgroundGeolocation.EVENT_GEOFENCE)) {
+            GeofenceEvent geofenceEvent = event.getGeofenceEvent();
+        } else if (name.equals(BackgroundGeolocation.EVENT_HEARTBEAT)) {
+            HeartbeatEvent heartbeatEvent = event.getHeartbeatEvent();
+        } else if (name.equals(BackgroundGeolocation.EVENT_ENABLEDCHANGE)) {
+            boolean enabled = event.getEnabledChangeEvent();
+        } else if (name.equals(BackgroundGeolocation.EVENT_CONNECTIVITYCHANGE)) {
+            ConnectivityChangeEvent connectivityChangeEvent = event.getConnectivityChangeEvent();
+        } else if (name.equals(BackgroundGeolocation.EVENT_POWERSAVECHANGE)) {
+            boolean powerSaveEnabled = event.getPowerSaveChangeEvent().isPowerSaveMode();
+        } else {
+            TSLog.logger.warn(TSLog.warn("Unknown Headless Event: " + name));
         }
-        // Do your work here...
-        //
-        //
-        // Signal finish just like the Javascript API.
-        backgroundFetch.finish(taskId);
     }
 }
+
 ```
 
 ## Testing Your Headless-task:
