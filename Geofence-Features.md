@@ -1,0 +1,1 @@
+See API Docs [Geofencing Guide](https://transistorsoft.github.io/capacitor-background-geolocation/interfaces/geofence.html)
