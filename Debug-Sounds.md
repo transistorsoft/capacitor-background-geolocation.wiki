@@ -1,0 +1,1 @@
+See API Docs [Config.debug](https://transistorsoft.github.io/capacitor-background-geolocation/interfaces/config.html#debug)
