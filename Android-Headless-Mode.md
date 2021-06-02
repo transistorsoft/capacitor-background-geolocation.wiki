@@ -120,7 +120,7 @@ public class BackgroundGeolocationHeadlessTask  {
 
 The first step to interacting with the plugin's native Android API is to get a reference to it:
 ```java
-BackgroundGeolocation bgGeo = BackgroundGeolocation.getInstance(context);
+BackgroundGeolocation bgGeo = BackgroundGeolocation.getInstance(event.getContext());
 ```
 
 From here, you can execute any of the documented Javascript methods.  To execute the **`#getCurrentPosition`** method, you can first consult the cordova plugin **[`CDVBackgroundGeolocation.java`](https://github.com/transistorsoft/cordova-background-geolocation/blob/headless/src/android/CDVBackgroundGeolocation.java#L453)**.
@@ -128,7 +128,7 @@ From here, you can execute any of the documented Javascript methods.  To execute
 Ignoring all the permissions stuff (which is unnecessary in Headless Mode, since permission will have already been granted:
 ```java
 // Get reference to plugin singleton
-BackgroundGeolocation bgGeo = BackgroundGeolocation.getInstance(context);
+BackgroundGeolocation bgGeo = BackgroundGeolocation.getInstance(event.getContext());
 
 // Build config object:
 JSONObject config = new JSONObject();
