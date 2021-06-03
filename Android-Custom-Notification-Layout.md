@@ -180,27 +180,8 @@ As a starting-point for your custom layout, copy the following content into your
 ```
 ![](https://dl.dropbox.com/s/k2l0oaqk86axfgu/android-custom-layout-elements.png?dl=1)
 
-### Step 3 &mdash; `config.xml`
 
-Since Cordova platforms are *volatile*, destroyed when you `cordova platform remove android`,  you need to save your *notification_layout.xml* file within your application `/src` folder and configure `config.xml` to copy the file *into* the android app's `res/layouts` folder using a `<resource-file>` block:
-
-- Create a new file in the root of your app **`src/android/notification_layout.xml`** and copy the XML content into it from the steps above.
-- Edit `config.xml`.  Add the following block into the `<platform name="android">` container:
-
-```xml
-<platform name="android">
-    <resource-file
-        src="src/android/notification_layout.xml" 
-        target="app/src/main/res/layout/notification_layout.xml" />
-    .
-    .
-    .
-</platform>
-```
-
-Each time you `cordova build android`, your *notification_layout.xml* file will be copied into the android app's `res/layouts` folder.
-
-### Step 4 &mdash; Using your custom layout:
+### Step 3 &mdash; Using your custom layout:
 
 ```typescript
 BackgroundGeolocation.ready({
