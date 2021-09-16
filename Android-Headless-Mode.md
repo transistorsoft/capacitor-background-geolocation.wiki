@@ -55,7 +55,7 @@ import com.transistorsoft.locationmanager.event.LocationProviderChangeEvent;
 import com.transistorsoft.locationmanager.http.HttpResponse;
 import com.transistorsoft.locationmanager.location.TSLocation;
 import com.transistorsoft.locationmanager.logger.TSLog;
-
+import android.util.Log;
 
 /**
  * BackgroundGeolocationHeadlessTask
@@ -69,6 +69,7 @@ import com.transistorsoft.locationmanager.logger.TSLog;
  */
 
 public class BackgroundGeolocationHeadlessTask  {
+    private static final String TAG = "TSLocationManager";
 
     @Subscribe(threadMode=ThreadMode.MAIN)
     public void onHeadlessTask(HeadlessEvent event) {
@@ -76,8 +77,8 @@ public class BackgroundGeolocationHeadlessTask  {
         BackgroundGeolocation bgGeo = BackgroundGeolocation.getInstance(event.getContext());
 
         String name = event.getName();
-        TSLog.logger.debug("\uD83D\uDC80  event: " + event.getName());
-        TSLog.logger.debug("- event: " + event.getEvent());
+        Log.d(TAG, "\uD83D\uDC80  event: " + event.getName());
+        Log.d(TAG, "- event: " + event.getEvent());
 
         if (name.equals(BackgroundGeolocation.EVENT_TERMINATE)) {
             JSONObject state = event.getTerminateEvent();
@@ -109,7 +110,7 @@ public class BackgroundGeolocationHeadlessTask  {
         } else if (name.equals(BackgroundGeolocation.EVENT_POWERSAVECHANGE)) {
             boolean powerSaveEnabled = event.getPowerSaveChangeEvent().isPowerSaveMode();
         } else {
-            TSLog.logger.warn(TSLog.warn("Unknown Headless Event: " + name));
+            Log.d(TAG, "Unknown Headless Event: " + name);
         }
     }
 }
