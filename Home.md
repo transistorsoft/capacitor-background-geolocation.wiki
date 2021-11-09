@@ -8,6 +8,7 @@
   - [Error Codes](wiki/Error-Codes)
   - [Debug Sounds](wiki/Debug-Sounds)
 
+![](https://upload.wikimedia.org/wikipedia/commons/a/a7/React-icon.svg)
 
 
 
