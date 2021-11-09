@@ -10,16 +10,3 @@
 
 
 
-#### Demo app with *React*
-
-<img alt="alt_text" width="50px" src="https://hackr.io/tutorials/react/logo-react.svg?ver=1610114789" />
-
-<details>
-<summary>View Source</summary>
-
-```javascript
-import Foo from "bar";
-```
-
-</details>
-
