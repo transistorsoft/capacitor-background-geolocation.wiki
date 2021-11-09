@@ -10,7 +10,7 @@
 
 |   |   |
 |---|---|
-|![](https://upload.wikimedia.org/wikipedia/commons/a/a7/React-icon.svg) React|col|
+|&nbsp; ![](https://upload.wikimedia.org/wikipedia/commons/a/a7/React-icon.svg &nbsp;) React| React |
 
 
 
