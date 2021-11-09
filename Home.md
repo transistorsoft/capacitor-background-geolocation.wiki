@@ -9,7 +9,7 @@
   - [Debug Sounds](wiki/Debug-Sounds)
 
 |col|col|
------------------
+|---|---|
 |col|col|
 ![](https://upload.wikimedia.org/wikipedia/commons/a/a7/React-icon.svg)
 
