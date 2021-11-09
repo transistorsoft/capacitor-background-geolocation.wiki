@@ -11,7 +11,7 @@
 
 
 
-<img alt="alt_text" width="200px" src="https://upload.wikimedia.org/wikipedia/commons/a/a7/React-icon.svg" />
+<img alt="alt_text" width="200px" src="https://hackr.io/tutorials/react/logo-react.svg?ver=1610114789" />
 
 # Demo App With *React*
 
