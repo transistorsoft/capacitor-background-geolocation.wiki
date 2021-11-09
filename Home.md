@@ -10,4 +10,4 @@
 
 
 # Demo App With *React*
-<img alt="alt_text" width="100px" src="https://upload.wikimedia.org/wikipedia/commons/a/a7/React-icon.svg" />
+<img alt="alt_text" width="200px" src="https://upload.wikimedia.org/wikipedia/commons/a/a7/React-icon.svg" />
