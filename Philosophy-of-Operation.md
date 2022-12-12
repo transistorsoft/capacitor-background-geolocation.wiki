@@ -4,6 +4,14 @@ The core philosophy of Background Geolocation is to track a device's location in
 
 The plugin has two states:  **moving** & **stationary**.  The plugin *automatically* toggles between these states by monitoring the native **MotionActivity** API as well as a geofence around the last known position.  The *MotionActivity* API is capable of detecting when the device is `still`, `on_foot`, `running`, `on_bicycle` and `in_vehicle`.  When the plugin detects the motion-activity of `still`, the plugin will enter the **stationary** state.  When any motion-type activity is detected (eg: `on_foot`), the plugin will enter the **moving** state, turn location-services on and begin recording a location each `distanceFilter` meters.  As a backup motion-detection mechanism, the plugin also monitors a geofence of radius **200 meters** around the last known position &mdash; when the device exits this 200 meter geofence, the device will enter the *moving* state.
 
+You can listen to these state-changes by subscribing to the __`onMotionChange`__ event:
+
+```javascript
+BackgroundGeolocation.onMotionChange((location) => {
+  console.log("[onMotionChange] isMoving?", location.isMoving);
+});
+```
+
 ### Manually Toggling Between States
 
 The plugin can manually be toggled between states by using the method `#changePace`.  This method accepts a `boolean`, where `true` will change state -> **moving** and `false` -> **stationary**.
