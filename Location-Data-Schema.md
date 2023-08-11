@@ -3,7 +3,8 @@
 ```
 {
     "timestamp":     [Date],     // <-- Javascript Date instance
-    "event":         [String],    // <-- motionchange|geofence|heartbeat
+    "age":           [Integer],  // <-- Age of the location in milliseconds
+    "event":         [String],   // <-- motionchange|geofence|heartbeat
     "is_moving":     [Boolean],  // <-- The motion-state when location was recorded.
     "is_heartbeat"   [Boolean],  // <-- If this location was recorded during heartbeat-mode
     "uuid":          [String],   // <-- Universally unique identifier
@@ -58,6 +59,7 @@ The location-data schema POSTed to your server takes the following form:
             "is_charging": [Boolean]
         },
         "timestamp": [ISO-8601 UTC], // eg:  "2015-05-05T04:31:54.123Z"
+        "age":       [Integer],      // <-- Age of the location in milliseconds
         "uuid":      [String],       // <-- Universally unique identifier
         "event"      [String],       // <-- motionchange|geofence|heartbeat
         "is_moving": [Boolean],      // <-- The motion-state when location was recorded (@deprecated; use #event)
