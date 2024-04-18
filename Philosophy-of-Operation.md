@@ -32,6 +32,16 @@ await BackgroundGeolocation.changePace(false).then(() => {
 
 When the **MotionActivity** API first reports an activity of `still` while in the *moving* state, the plugin will engage its "stop-detection" system.  This system involves initiating a timer of `stopTimeout` minutes.  When this timer finally expires, the plugin will enter the **stationary** state.  If the **MotionActivity** API reports a moving-type activity *before* the timer times-out, the `stopTimeout` timer will be cancelled and stop-detection will cease -- the plugin will remain in the **moving** state.
 
+### Location Authorization:  `WhenInUse` vs `Always`
+
+By default, the plugin requests __`Always`__ location (See API docs __[`Config.locationAuthorizationRequest`](https://transistorsoft.github.io/capacitor-background-geolocation/interfaces/config.html#locationauthorizationrequest)__.
+
+While the plugin *can* work with `WhenInUse` authorization, there are **major** consequences to doing so:
+- With `WhenInUse` authorization, apps are **forbidden** from automatically triggering location-tracking while your app is in the background (as described above, the plugin cannot automatically transition from the *"stationary"* to *"moving"* state in the background).
+- With `WhenInUse` authorization, your app must *manually* transition to the *"moving"* state while your app is in the *foreground* by calling `.changePace(true)`, like a "Jogging App" would do, where the user might click a __`[Start Workout]`__ button before putting the phone in their pocket.
+- `Config.stopTimeout` will still apply:  once `stopTimeout` expires, your app will transition to the *stationary* state by turning location-services **off**.
+- Geofencing **requires** `Always` location authorization.  Geofences **cannot** operate with `WhenInUse` authorization.
+
 ## iOS
 
 On iOS devices containing the [**M7 Chip**](https://en.wikipedia.org/wiki/Apple_motion_coprocessors) (iPhone 5s+), Background Geolocation will monitor the [`CMMotionActivtyManager](https://developer.apple.com/reference/coremotion/cmmotionactivitymanager) API.  Use of this API requires the "Motion & Fitness" permission and the plugin is **highly** optimized for this API.  You are **strongly** recommended to not disable this API -- doing so will **decrease** battery performance.
