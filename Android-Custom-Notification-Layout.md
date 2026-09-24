@@ -120,7 +120,7 @@ BackgroundGeolocation.onNotificationAction((buttonId) => {
 });
 ```
 
-While your app is terminated, there is no JavaScript to receive the click.  With `app.enableHeadless: true`, the click is delivered instead to your Android headless task as a `notificationaction` event.  See [Android Headless Mode](Android-Headless-Mode).
+While your app is terminated, there is no JavaScript to receive the click.  With `app.stopOnTerminate: false` and `app.enableHeadless: true`, the click is delivered instead to your Android headless task as a `notificationaction` event.  (With the default `stopOnTerminate: true`, terminating your app stops tracking and removes the notification.)  See [Android Headless Mode](Android-Headless-Mode).
 
 #### Sample Layout
 
@@ -249,7 +249,7 @@ BackgroundGeolocation.onNotificationAction((buttonId) => {
 
 ### Troubleshooting
 
-If something doesn't appear, set `logger: { logLevel: BackgroundGeolocation.LogLevel.Verbose }` and watch `adb logcat -s TSLocationManager` (by default, the plugin's log messages don't reach `logcat`).  The plugin reports a layout problem with one of these messages:
+If something doesn't appear, set `logger: { logLevel: BackgroundGeolocation.LogLevel.Warning }` (or higher, such as `Verbose`) and watch `adb logcat -s TSLocationManager`.  These messages are warnings and errors; at the default `logLevel`, `Off`, none of them reach `logcat`.  The plugin reports a layout problem with one of these messages:
 
 | Message | Cause |
 |---------|-------|
@@ -257,3 +257,5 @@ If something doesn't appear, set `logger: { logLevel: BackgroundGeolocation.LogL
 | `Failed to find TextView resource: <key>` | A key in `app.notification.strings` doesn't match any `android:id` in your app. |
 | `Failed to find Button resource in notification_layout for notification-action: <id>` | An entry in `app.notification.actions` doesn't match any `android:id` in your app. |
 | `Failed to find ImageView id: notificationLargeIcon in notification layout` | You set `largeIcon`, but no element in your app has the `android:id` `notificationLargeIcon`. |
+| `Failed to decode app.notification.largeIcon (vector/xml requires Drawable): <name>` | No drawable or mipmap resource matches `app.notification.largeIcon`, or it couldn't be loaded. |
+| `Failed to resolve app.notification.smallIcon: <name>` | No drawable or mipmap resource matches `app.notification.smallIcon`. The SDK uses your app icon instead. |
